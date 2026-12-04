@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="py-5 text-center">
+    <h1 class="display-5 fw-bold">Broken? Bring it. We'll mend it together.</h1>
+    <p class="lead text-secondary col-lg-8 mx-auto">
+        Mendhub connects people with broken things to volunteer fixers at local repair cafés.
+        Book a slot, log the repair, and keep stuff out of the landfill.
+    </p>
+    {% if not user.is_authenticated %}
+        <a class="btn btn-mend btn-lg" href="{% url 'accounts:register' %}">Join Mendhub</a>
+    {% endif %}
+</section>
+{% endblock %}

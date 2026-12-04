@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6 col-lg-5">
+    <h1 class="h3 mb-4">Log in</h1>
+    {% include 'partials/form.html' with button='Log in' %}
+    <p class="mt-3">New here? <a href="{% url 'accounts:register' %}">Create an account</a></p>
+</div></div>
+{% endblock %}

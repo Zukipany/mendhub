@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Join{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-7 col-lg-6">
+    <h1 class="h3 mb-4">Join Mendhub</h1>
+    {% include 'partials/form.html' with button='Create account' %}
+    <p class="mt-3">Already a member? <a href="{% url 'accounts:login' %}">Log in</a></p>
+</div></div>
+{% endblock %}
