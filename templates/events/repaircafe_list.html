@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Repair cafés{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Repair cafés</h1>
+<div class="row g-3">
+{% for cafe in object_list %}
+    <div class="col-md-6 col-lg-4"><div class="card h-100">
+        {% if cafe.image %}<img src="{{ cafe.image.url }}" class="card-img-top" alt="Photo of {{ cafe.name }}">{% endif %}
+        <div class="card-body">
+            <h2 class="h5 card-title"><a href="{{ cafe.get_absolute_url }}">{{ cafe.name }}</a></h2>
+            <p class="card-text text-secondary mb-0">{{ cafe.address }}, {{ cafe.city }}</p>
+        </div>
+    </div></div>
+{% empty %}
+    <p>No repair cafés yet.</p>
+{% endfor %}
+</div>
+{% include 'partials/pagination.html' %}
+{% endblock %}

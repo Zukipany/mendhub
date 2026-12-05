@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}{{ object.title }}{% endblock %}
+{% block content %}
+<h1 class="h3">{{ object.title }}</h1>
+<p class="text-secondary">{{ object.get_status_display }} · added by {{ object.owner }} on {{ object.created_at|date:"d M Y" }}</p>
+{% include 'partials/owner_actions.html' with edit_url='repairs:item_update' delete_url='repairs:item_delete' %}
+{% if object.photo %}<img src="{{ object.photo.url }}" class="img-fluid rounded mb-3" alt="Photo of {{ object.title }}">{% endif %}
+<p>{{ object.description|linebreaksbr }}</p>
+{% if object.weight_kg %}<p>Weight: about {{ object.weight_kg }} kg</p>{% endif %}
+<p>{% for skill in object.skills_needed.all %}<span class="badge text-bg-light border">{{ skill }}</span> {% endfor %}</p>
+{% endblock %}

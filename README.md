@@ -49,4 +49,14 @@ Tools: Claude (Claude Code).
 Used for: project scaffolding, settings, the extended user model, base templates and partials, CSS, and tests.
 Every generated file was reviewed and adapted to the Mendhub concept.
 
-Example prompts and refinements are added here as the project develops.
+Example prompts and what changed after review:
+
+- *"Add the Mendhub domain models: Skill, RepairCafe, RepairEvent, Item, Booking, RepairLog. Validate that events end after
+  they start, new events are in the future and bookings respect capacity."* The first version also rejected edits to past
+  events; I limited the future-date rule to new events so organisers can still correct old ones.
+- *"Create Organisers and Fixers groups with different permissions in a data migration."* Permissions don't exist yet while
+  migrations run, so the migration creates them first; checked by migrating forward, back and forward again.
+- *"CRUD pages for cafés, events and items, owner-only edit and delete."* Added a shared `OwnerRequiredMixin` and tests that a
+  non-owner gets 403 and the object survives.
+
+Examples are added here as the project develops.

@@ -2,5 +2,6 @@
 .bg-mend { background-color: var(--mend); }
 .btn-mend { background-color: var(--mend); border-color: var(--mend); color: #fff; }
 .btn-mend:hover, .btn-mend:focus { background-color: var(--mend-dark); border-color: var(--mend-dark); color: #fff; }
-form input:not([type=checkbox]), form select, form textarea { display: block; width: 100%; padding: .375rem .75rem;
+form input:not([type=checkbox]):not([type=radio]), form select, form textarea { display: block; width: 100%; padding: .375rem .75rem;
     border: 1px solid #ced4da; border-radius: .375rem; }
+form ul { list-style: none; padding-left: 0; }

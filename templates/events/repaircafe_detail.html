@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}{{ object.name }}{% endblock %}
+{% block content %}
+<h1 class="h3">{{ object.name }}</h1>
+<p class="text-secondary">{{ object.address }}, {{ object.city }} · run by {{ object.owner }}</p>
+{% include 'partials/owner_actions.html' with edit_url='events:cafe_update' delete_url='events:cafe_delete' %}
+{% if object.image %}<img src="{{ object.image.url }}" class="img-fluid rounded mb-3" alt="Photo of {{ object.name }}">{% endif %}
+<h2 class="h5 mt-4">Events</h2>
+<ul class="list-group">
+{% for event in object.events.all %}
+    <li class="list-group-item"><a href="{{ event.get_absolute_url }}">{{ event.title }}</a> · {{ event.starts_at|date:"D d M Y, H:i" }}</li>
+{% empty %}
+    <li class="list-group-item">No events planned yet.</li>
+{% endfor %}
+</ul>
+{% endblock %}

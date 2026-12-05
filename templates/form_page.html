@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}{% if object %}Edit {{ object }}{% else %}New {{ noun }}{% endif %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-8 col-lg-7">
+    <h1 class="h3 mb-4">{% if object %}Edit “{{ object }}”{% else %}New {{ noun }}{% endif %}</h1>
+    {% include 'partials/form.html' with button=object|yesno:'Save changes,Create' %}
+    <a class="d-inline-block mt-3" href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'home' %}{% endif %}">Cancel</a>
+</div></div>
+{% endblock %}

@@ -1,3 +1,4 @@
+from django.contrib.auth.models import Group
 from django.test import TestCase
 from django.urls import reverse
 
@@ -24,3 +25,10 @@ class AccountTests(TestCase):
             'password1': 'S3cure-pass-123', 'password2': 'S3cure-pass-123',
         })
         self.assertContains(response, 'An account with this email already exists.')
+
+    def test_register_as_fixer_joins_fixers_group(self):
+        self.client.post(reverse('accounts:register'), {
+            'username': 'fred', 'email': 'fred@example.com', 'role': 'fixer',
+            'password1': 'S3cure-pass-123', 'password2': 'S3cure-pass-123',
+        })
+        self.assertQuerySetEqual(User.objects.get(username='fred').groups.all(), [Group.objects.get(name='Fixers')])

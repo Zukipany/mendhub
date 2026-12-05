@@ -7,6 +7,7 @@ from .models import Profile, User
 class ProfileInline(admin.StackedInline):
     model = Profile
     can_delete = False
+    filter_horizontal = ('skills',)
 
 
 @admin.register(User)

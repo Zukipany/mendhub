@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Upcoming repair events{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Upcoming repair events</h1>
+<ul class="list-group">
+{% for event in object_list %}
+    <li class="list-group-item">
+        <a class="fw-semibold" href="{{ event.get_absolute_url }}">{{ event.title }}</a>
+        <span class="text-secondary">· {{ event.starts_at|date:"D d M, H:i" }} · {{ event.cafe }}</span>
+    </li>
+{% empty %}
+    <li class="list-group-item">No upcoming events.</li>
+{% endfor %}
+</ul>
+{% include 'partials/pagination.html' %}
+{% endblock %}

@@ -22,6 +22,7 @@ class Profile(models.Model):
         validators=[RegexValidator(r'^\+?[0-9 ]{6,20}$', 'Enter a valid phone number, e.g. +49 151 2345678.')],
     )
     avatar = models.ImageField(upload_to='avatars/', blank=True)
+    skills = models.ManyToManyField('skills.Skill', blank=True, related_name='profiles')
 
     def __str__(self):
         return f'Profile of {self.user}'

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}{{ object.title }}{% endblock %}
+{% block content %}
+<h1 class="h3">{{ object.title }}</h1>
+<p class="text-secondary">
+    {{ object.starts_at|date:"D d M Y, H:i" }}–{{ object.ends_at|date:"H:i" }} ·
+    <a href="{{ object.cafe.get_absolute_url }}">{{ object.cafe }}</a>
+</p>
+{% include 'partials/owner_actions.html' with edit_url='events:event_update' delete_url='events:event_delete' %}
+<p><strong>{{ object.spots_left }}</strong> of {{ object.capacity }} spots left.</p>
+<h2 class="h5">Volunteer fixers</h2>
+<ul>{% for fixer in object.volunteers.all %}<li>{{ fixer }}</li>{% empty %}<li>None signed up yet.</li>{% endfor %}</ul>
+{% endblock %}

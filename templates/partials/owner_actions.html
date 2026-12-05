@@ -1,0 +1,6 @@
+{% if user == object.owner %}
+<div class="mb-3">
+    <a class="btn btn-outline-secondary btn-sm" href="{% url edit_url object.pk %}">Edit</a>
+    <a class="btn btn-outline-danger btn-sm ms-1" href="{% url delete_url object.pk %}">Delete</a>
+</div>
+{% endif %}

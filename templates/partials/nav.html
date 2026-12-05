@@ -7,7 +7,19 @@
         </button>
         <div class="collapse navbar-collapse" id="mainNav">
             <ul class="navbar-nav me-auto">
-                {# Day 2+: events, repairs and skills links go here #}
+                <li class="nav-item"><a class="nav-link" href="{% url 'events:event_list' %}">Events</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'events:cafe_list' %}">Cafés</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'repairs:item_list' %}">Items</a></li>
+                {% if user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <button class="btn btn-link nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Add</button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'repairs:item_create' %}">Broken item</a></li>
+                            {% if perms.events.add_repaircafe %}<li><a class="dropdown-item" href="{% url 'events:cafe_create' %}">Repair café</a></li>{% endif %}
+                            {% if perms.events.add_repairevent %}<li><a class="dropdown-item" href="{% url 'events:event_create' %}">Repair event</a></li>{% endif %}
+                        </ul>
+                    </li>
+                {% endif %}
             </ul>
             <ul class="navbar-nav">
                 {% if user.is_authenticated %}
