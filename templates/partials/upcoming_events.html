@@ -1,0 +1,14 @@
+{% load mendhub_tags %}
+<section class="py-4">
+    <p class="text-center text-secondary">{{ fixed_items|kg_saved }} kept out of the landfill so far.</p>
+    <h2 class="h4">Upcoming repair events</h2>
+    {% if events %}
+        <ul class="list-group">
+            {% for event in events %}
+                <li class="list-group-item"><a href="{% url 'events:event_detail' event.pk %}">{{ event }}</a></li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="text-secondary">No upcoming events yet.</p>
+    {% endif %}
+</section>

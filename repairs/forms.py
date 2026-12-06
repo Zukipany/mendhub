@@ -59,6 +59,8 @@ class ItemSearchForm(forms.Form):
     q = forms.CharField(label='Search', required=False, widget=forms.TextInput(attrs={'placeholder': 'e.g. lamp'}))
     skill = forms.ModelChoiceField(Skill.objects.all(), required=False, empty_label='Any skill')
     status = forms.ChoiceField(choices=[('', 'Any status'), *Item.Status.choices], required=False)
+    sort = forms.ChoiceField(choices=[('new', 'Newest first'), ('old', 'Oldest first'), ('title', 'Title A–Z')], required=False)
+    SORTS = {'new': '-created_at', 'old': 'created_at', 'title': 'title'}
 
     def filter(self, items):
         if not self.is_valid():
@@ -70,4 +72,4 @@ class ItemSearchForm(forms.Form):
             items = items.filter(skills_needed=data['skill'])
         if data['status']:
             items = items.filter(status=data['status'])
-        return items.distinct()
+        return items.distinct().order_by(self.SORTS.get(data['sort'], '-created_at'))

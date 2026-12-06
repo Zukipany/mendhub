@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load mendhub_tags %}
+{% block title %}Our impact{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Our impact</h1>
+<div class="row g-3 mb-4 text-center">
+    <div class="col-sm-4"><div class="card"><div class="card-body">
+        <p class="display-6 fw-bold mb-0">{{ fixed_items|length }}</p><p class="mb-0">items repaired</p>
+    </div></div></div>
+    <div class="col-sm-4"><div class="card"><div class="card-body">
+        <p class="display-6 fw-bold mb-0">{{ fixed_items|kg_saved }}</p><p class="mb-0">saved from landfill</p>
+    </div></div></div>
+    <div class="col-sm-4"><div class="card"><div class="card-body">
+        <p class="display-6 fw-bold mb-0">{{ item_count }}</p><p class="mb-0">items brought in total</p>
+    </div></div></div>
+</div>
+<div class="row g-4">
+    <div class="col-md-6">
+        <h2 class="h5">Repair outcomes</h2>
+        <ul class="list-group">
+        {% for label, total in outcomes %}
+            <li class="list-group-item d-flex justify-content-between">{{ label }}<span class="badge bg-mend">{{ total }}</span></li>
+        {% empty %}
+            <li class="list-group-item">No repairs logged yet.</li>
+        {% endfor %}
+        </ul>
+    </div>
+    <div class="col-md-6">
+        <h2 class="h5">Busiest repair cafés</h2>
+        <ol class="list-group list-group-numbered">
+        {% for cafe in top_cafes %}
+            <li class="list-group-item d-flex justify-content-between"><a href="{{ cafe.get_absolute_url }}">{{ cafe }}</a><span class="badge bg-mend">{{ cafe.repairs }}</span></li>
+        {% empty %}
+            <li class="list-group-item">No repairs logged yet.</li>
+        {% endfor %}
+        </ol>
+    </div>
+</div>
+{% endblock %}

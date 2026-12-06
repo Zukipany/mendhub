@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}{{ object }}{% endblock %}
+{% block content %}
+<h1 class="h3">Repair log: {{ object.booking.item }}</h1>
+<p class="text-secondary">
+    <strong>{{ object.get_outcome_display }}</strong> ·
+    fixed by {% if object.fixer %}<a href="{{ object.fixer.get_absolute_url }}">{{ object.fixer }}</a>{% else %}a former volunteer{% endif %}
+    at <a href="{{ object.booking.event.get_absolute_url }}">{{ object.booking.event }}</a>
+</p>
+<p>{{ object.notes|default:"No notes."|linebreaksbr }}</p>
+<p><a href="{{ object.booking.item.get_absolute_url }}">Back to the item</a></p>
+{% endblock %}

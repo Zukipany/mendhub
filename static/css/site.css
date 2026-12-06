@@ -5,3 +5,6 @@
 form input:not([type=checkbox]):not([type=radio]), form select, form textarea { display: block; width: 100%; padding: .375rem .75rem;
     border: 1px solid #ced4da; border-radius: .375rem; }
 form ul { list-style: none; padding-left: 0; }
+/* Clear keyboard focus ring on every interactive element (yellow passes contrast on both white and the green nav). */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 3px solid #f0b429; outline-offset: 2px; box-shadow: none; }

@@ -24,17 +24,17 @@ Done on Day 2 beyond the list: role choice at sign-up (visitor / fixer / organis
 basic list + detail pages for cafés, events and items (Day 3 adds filtering, sorting and the rest), 17 tests.
 
 ## Day 3 — Sun 6 Dec: pages, API, async, polish
-- [ ] Views for the forms that already exist: booking create (`BookingForm`), repair log create (`RepairLogForm`, pass the booking as `initial`), profile edit (`ProfileForm`)
-- [ ] Remaining pages to reach 15+ (10+ dynamic): event list (filter by city/date, sort), event detail, item list/detail, my bookings, profile detail and edit, fixer directory by skill, repair log detail, impact stats page
-- [ ] Custom template filter (e.g. `kg_saved`) and custom inclusion tag (e.g. upcoming events)
-- [ ] Custom 404 and 500 pages
-- [ ] DRF: serializers + viewsets for events and items, owner permission class, routes under `/api/`
-- [ ] Celery tasks: booking confirmation email on booking, scheduled reminder for next-day events (beat schedule)
-- [ ] Accessibility/UI pass: contrast, alt text, labels, keyboard focus, responsive check
-- [ ] Tests up to 15+
+- [x] Views for the forms that already exist: booking create (`BookingForm`), repair log create (`RepairLogForm`, pass the booking as `initial`), profile edit (`ProfileForm`)
+- [x] Remaining pages to reach 15+ (10+ dynamic): event list (filter by city/date, sort), event detail, item list/detail, my bookings, profile detail and edit, fixer directory by skill, repair log detail, impact stats page
+- [x] Custom template filter (e.g. `kg_saved`) and custom inclusion tag (e.g. upcoming events)
+- [x] Custom 404 and 500 pages
+- [x] DRF: serializers + viewsets for events and items, owner permission class, routes under `/api/`
+- [x] Celery tasks: booking confirmation email on booking, scheduled reminder for next-day events (beat schedule)
+- [x] Accessibility/UI pass: contrast, alt text, labels, keyboard focus, responsive check
+- [x] Tests up to 15+
 
 ## Day 4 — Mon 7 Dec: deploy and document (finishes 4 h before deadline)
-- [ ] Production config: Postgres, `collectstatic`, gunicorn `Procfile`/start command, Redis broker
+- [x] Production config: Postgres, `collectstatic`, gunicorn `Procfile`/start command, Redis broker
 - [ ] Deploy to a cloud platform (Render/Railway); smoke test the live site
 - [ ] README: deployment, project structure, sample `.env`, full AI Usage section with example prompts
 - [ ] Final test run, verify every page is reachable from navigation

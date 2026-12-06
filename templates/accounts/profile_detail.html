@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}{{ member }}{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-3 mb-3">
+    {% if member.profile.avatar %}
+        <img src="{{ member.profile.avatar.url }}" class="rounded-circle" width="80" height="80" alt="Avatar of {{ member }}">
+    {% endif %}
+    <div>
+        <h1 class="h3 mb-0">{{ member }}</h1>
+        <p class="text-secondary mb-0">
+            @{{ member.username }}{% if member.profile.city %} · {{ member.profile.city }}{% endif %}
+            {% for group in member.groups.all %} · <span class="badge bg-mend">{{ group.name|slice:":-1" }}</span>{% endfor %}
+        </p>
+    </div>
+</div>
+{% if user == member %}<a class="btn btn-outline-secondary btn-sm mb-3" href="{% url 'accounts:profile_edit' %}">Edit profile</a>{% endif %}
+<p>{{ member.profile.bio|default:"No bio yet."|linebreaksbr }}</p>
+<h2 class="h5">Repair skills</h2>
+<p>{% for skill in member.profile.skills.all %}<span class="badge text-bg-light border">{{ skill }}</span> {% empty %}None listed.{% endfor %}</p>
+<h2 class="h5 mt-4">Items</h2>
+<ul class="list-group">
+{% for item in member.items.all %}
+    <li class="list-group-item"><a href="{{ item.get_absolute_url }}">{{ item.title }}</a> · {{ item.get_status_display }}</li>
+{% empty %}
+    <li class="list-group-item">No items yet.</li>
+{% endfor %}
+</ul>
+{% endblock %}

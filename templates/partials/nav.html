@@ -10,11 +10,14 @@
                 <li class="nav-item"><a class="nav-link" href="{% url 'events:event_list' %}">Events</a></li>
                 <li class="nav-item"><a class="nav-link" href="{% url 'events:cafe_list' %}">Cafés</a></li>
                 <li class="nav-item"><a class="nav-link" href="{% url 'repairs:item_list' %}">Items</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'skills:fixer_list' %}">Fixers</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'repairs:impact' %}">Impact</a></li>
                 {% if user.is_authenticated %}
                     <li class="nav-item dropdown">
                         <button class="btn btn-link nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Add</button>
                         <ul class="dropdown-menu">
                             <li><a class="dropdown-item" href="{% url 'repairs:item_create' %}">Broken item</a></li>
+                            <li><a class="dropdown-item" href="{% url 'repairs:booking_create' %}">Booking</a></li>
                             {% if perms.events.add_repaircafe %}<li><a class="dropdown-item" href="{% url 'events:cafe_create' %}">Repair café</a></li>{% endif %}
                             {% if perms.events.add_repairevent %}<li><a class="dropdown-item" href="{% url 'events:event_create' %}">Repair event</a></li>{% endif %}
                         </ul>
@@ -23,7 +26,8 @@
             </ul>
             <ul class="navbar-nav">
                 {% if user.is_authenticated %}
-                    <li class="nav-item"><span class="nav-link">Hi, {{ user }}</span></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'repairs:booking_list' %}">My bookings</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'accounts:profile' user.username %}">My profile</a></li>
                     <li class="nav-item">
                         <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
                             <button type="submit" class="btn btn-link nav-link">Log out</button>

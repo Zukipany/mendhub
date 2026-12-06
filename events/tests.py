@@ -71,3 +71,37 @@ class GroupPermissionTests(TestCase):
         response = self.client.get(reverse('events:event_create'))
         self.assertContains(response, 'Mine')
         self.assertNotContains(response, 'Theirs')
+
+
+class TemplateTagTests(TestCase):
+    def test_kg_saved_sums_weights_and_skips_missing(self):
+        from decimal import Decimal
+        from types import SimpleNamespace
+
+        from .templatetags.mendhub_tags import kg_saved
+        items = [SimpleNamespace(weight_kg=Decimal('10.25')), SimpleNamespace(weight_kg=Decimal('2.25')), SimpleNamespace(weight_kg=None)]
+        self.assertEqual(kg_saved(items), '12.5 kg')
+
+    def test_home_shows_only_next_three_upcoming_events(self):
+        cafe = RepairCafe.objects.create(name='Fixit', address='Main St 1', city='Munich', owner=make_user('olga'))
+        for day in range(1, 5):
+            start = timezone.now() + timedelta(days=day)
+            RepairEvent.objects.create(cafe=cafe, title=f'Event {day}', starts_at=start, ends_at=start + timedelta(hours=2))
+        response = self.client.get(reverse('home'))
+        self.assertContains(response, 'Event 3')
+        self.assertNotContains(response, 'Event 4')
+        self.assertContains(response, '0 kg kept out of the landfill')
+
+
+class EventFilterTests(TestCase):
+    def test_filter_by_city_and_sort_latest_first(self):
+        owner = make_user('olga')
+        munich = RepairCafe.objects.create(name='A', address='x', city='Munich', owner=owner)
+        berlin = RepairCafe.objects.create(name='B', address='y', city='Berlin', owner=owner)
+        start = timezone.now() + timedelta(days=1)
+        first = RepairEvent.objects.create(cafe=munich, title='First', starts_at=start, ends_at=start + timedelta(hours=2))
+        later = RepairEvent.objects.create(cafe=munich, title='Later', starts_at=start + timedelta(days=3),
+                                           ends_at=start + timedelta(days=3, hours=2))
+        RepairEvent.objects.create(cafe=berlin, title='Elsewhere', starts_at=start, ends_at=start + timedelta(hours=2))
+        response = self.client.get(reverse('events:event_list'), {'city': 'munich', 'sort': 'late'})
+        self.assertEqual(list(response.context['object_list']), [later, first])

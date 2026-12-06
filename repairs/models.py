@@ -48,6 +48,13 @@ class Booking(models.Model):
     def __str__(self):
         return f'{self.item} → {self.event}'
 
+    def get_absolute_url(self):
+        return reverse('repairs:booking_list')
+
+    @property
+    def owner(self):
+        return self.item.owner
+
     def clean(self):
         if not self.event_id:
             return
@@ -74,6 +81,9 @@ class RepairLog(models.Model):
 
     def __str__(self):
         return f'Log for {self.booking.item}: {self.get_outcome_display()}'
+
+    def get_absolute_url(self):
+        return reverse('repairs:log_detail', args=[self.pk])
 
     def clean(self):
         if self.booking_id and self.fixer_id and not self.booking.event.volunteers.filter(pk=self.fixer_id).exists():

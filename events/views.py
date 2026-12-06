@@ -6,7 +6,7 @@ from django.views.generic import CreateView, DeleteView, DetailView, ListView, U
 
 from mendhub.mixins import OwnerRequiredMixin
 
-from .forms import RepairCafeForm, RepairEventForm
+from .forms import EventFilterForm, RepairCafeForm, RepairEventForm
 from .models import RepairCafe, RepairEvent
 
 
@@ -52,7 +52,11 @@ class EventListView(ListView):
     paginate_by = 12
 
     def get_queryset(self):
-        return RepairEvent.objects.filter(ends_at__gte=timezone.now()).select_related('cafe')
+        self.filter_form = EventFilterForm(self.request.GET or None)
+        return self.filter_form.filter(RepairEvent.objects.filter(ends_at__gte=timezone.now()).select_related('cafe'))
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(filter_form=self.filter_form, **kwargs)
 
 
 class EventDetailView(DetailView):

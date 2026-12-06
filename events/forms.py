@@ -44,3 +44,21 @@ class RepairEventForm(forms.ModelForm):
         if self.instance.pk:
             # Moving an event to another café would orphan its bookings' context, so it is fixed after creation.
             self.fields['cafe'].disabled = True
+
+
+class EventFilterForm(forms.Form):
+    SORTS = {'soon': 'starts_at', 'late': '-starts_at', 'city': 'cafe__city'}
+
+    city = forms.CharField(required=False, widget=forms.TextInput(attrs={'placeholder': 'e.g. Munich'}))
+    date = forms.DateField(label='On or after', required=False, widget=forms.DateInput(attrs={'type': 'date'}))
+    sort = forms.ChoiceField(choices=[('soon', 'Soonest first'), ('late', 'Latest first'), ('city', 'City')], required=False)
+
+    def filter(self, events):
+        if not self.is_valid():
+            return events
+        data = self.cleaned_data
+        if data['city']:
+            events = events.filter(cafe__city__iexact=data['city'].strip())
+        if data['date']:
+            events = events.filter(starts_at__date__gte=data['date'])
+        return events.order_by(self.SORTS.get(data['sort'], 'starts_at'))

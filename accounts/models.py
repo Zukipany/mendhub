@@ -1,6 +1,7 @@
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import RegexValidator
 from django.db import models
+from django.urls import reverse
 
 
 class User(AbstractUser):
@@ -10,6 +11,9 @@ class User(AbstractUser):
 
     def __str__(self):
         return self.get_full_name() or self.username
+
+    def get_absolute_url(self):
+        return reverse('accounts:profile', args=[self.username])
 
 
 class Profile(models.Model):
@@ -26,3 +30,6 @@ class Profile(models.Model):
 
     def __str__(self):
         return f'Profile of {self.user}'
+
+    def get_absolute_url(self):
+        return reverse('accounts:profile', args=[self.user.username])

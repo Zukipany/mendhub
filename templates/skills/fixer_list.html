@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Fixers{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Volunteer fixers{% if current_skill %}: {{ current_skill }}{% endif %}</h1>
+<nav aria-label="Filter by skill" class="mb-4">
+    <a class="btn btn-sm {% if not current_skill %}btn-mend{% else %}btn-outline-secondary{% endif %} mb-1" href="{% url 'skills:fixer_list' %}">All skills</a>
+    {% for skill in skills %}
+        <a class="btn btn-sm {% if skill == current_skill %}btn-mend{% else %}btn-outline-secondary{% endif %} mb-1"
+           href="?skill={{ skill.slug }}" {% if skill == current_skill %}aria-current="true"{% endif %}>{{ skill }}</a>
+    {% endfor %}
+</nav>
+<div class="row g-3">
+{% for fixer in fixers %}
+    <div class="col-md-6 col-lg-4"><div class="card h-100"><div class="card-body">
+        <h2 class="h5 card-title"><a href="{{ fixer.get_absolute_url }}">{{ fixer }}</a></h2>
+        {% if fixer.profile.city %}<p class="small text-secondary mb-1">{{ fixer.profile.city }}</p>{% endif %}
+        <p class="small mb-0">{% for skill in fixer.profile.skills.all %}<span class="badge text-bg-light border">{{ skill }}</span> {% endfor %}</p>
+    </div></div></div>
+{% empty %}
+    <p>No fixers found{% if current_skill %} for {{ current_skill }}{% endif %}.</p>
+{% endfor %}
+</div>
+{% include 'partials/pagination.html' %}
+{% endblock %}
