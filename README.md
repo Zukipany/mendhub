@@ -161,23 +161,32 @@ celery -A mendhub worker --beat --loglevel info
 [render.yaml](render.yaml) is a Render Blueprint that creates everything in one go.
 
 1. Push the repo to GitHub (public).
-2. In Render: **New > Blueprint**, connect GitHub and pick this repo. Render reads `render.yaml` and creates
+2. Background workers are a paid Render plan. To stay on the free plan, first delete the `mendhub-worker` service from
+   `render.yaml`, set `CELERY_TASK_ALWAYS_EAGER` to `"True"` there, and push. Booking emails are then sent inline;
+   the daily reminder needs the worker.
+3. In Render: **New > Blueprint**, connect GitHub and pick this repo. Render reads `render.yaml` and creates
    - PostgreSQL (`mendhub-db`),
    - Key Value / Redis (`mendhub-redis`),
    - the web service `mendhub` (gunicorn),
-   - the Celery worker `mendhub-worker` (worker + beat).
+   - the Celery worker `mendhub-worker` (worker + beat), unless you removed it.
 
    `SECRET_KEY` is generated, `DATABASE_URL` and `CELERY_BROKER_URL` are wired automatically, `DEBUG` is `False`.
-3. Click **Apply**. Every deploy of the web service runs `pip install`, `collectstatic` and `migrate`.
-4. Background workers are a paid Render plan. Without one, delete the worker service and set
-   `CELERY_TASK_ALWAYS_EAGER=True` on the web service, so emails are sent inline.
+4. Click **Apply**. Every deploy of the web service runs `pip install`, `collectstatic` and `migrate`.
 5. `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` pick up Render's `RENDER_EXTERNAL_HOSTNAME` automatically;
    no host settings to edit.
-6. Open the web service's **Shell** and run `python manage.py createsuperuser`. In `/admin/` add some skills.
+6. Create the admin user from your own machine, because the free plan has no Shell. Copy the **External Database URL**
+   of `mendhub-db` from the Render dashboard and run, with the virtual environment active:
+
+   ```bash
+   DATABASE_URL="<external database url>" python manage.py createsuperuser
+   ```
+
+   Then log in at `/admin/` on the live site and add some skills.
 7. Smoke test: open the `.onrender.com` URL, register one user per role, create a café and an event,
    add an item, book it, and log the repair.
 
 The free plan has no persistent disk: uploaded photos and avatars are lost on every redeploy or restart.
+A free web service sleeps after 15 idle minutes (the next visit takes about a minute), and a free database expires after 30 days.
 For real use, move media to object storage (e.g. S3). Static files are served by WhiteNoise.
 
 ## REST API
@@ -200,7 +209,7 @@ Browsable at `/api/` (linked in the footer). Log in through `/api-auth/login/` t
   read-only fields (`status`, `owner`) can't be set through forms or the API.
 - **Secrets** only come from environment variables; `.env` is git-ignored.
 - **HTTPS**: with `DEBUG=False`, HTTP redirects to HTTPS, cookies are secure-only, and HSTS is on.
-  `python manage.py check --deploy` is clean.
+  `python manage.py check --deploy` is clean with `DEBUG=False` and a long random `SECRET_KEY`.
 
 ## Tests
 
@@ -208,7 +217,7 @@ Browsable at `/api/` (linked in the footer). Log in through `/api-auth/login/` t
 python manage.py test
 ```
 
-44 tests cover: registration and group assignment, profile pages and edit rights, model validation (event dates,
+45 tests cover: registration and group assignment, profile pages and edit rights, model validation (event dates,
 capacity, double booking, volunteer-only logs), group permissions and owner-only edit/delete (403 for others),
 filters, sorting and pagination, the custom template filter and tag, the custom 404 page, the impact numbers,
 the REST API permissions, and both Celery emails (`mail.outbox`, `captureOnCommitCallbacks`).

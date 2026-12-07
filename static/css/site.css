@@ -5,6 +5,7 @@
 form input:not([type=checkbox]):not([type=radio]), form select, form textarea { display: block; width: 100%; padding: .375rem .75rem;
     border: 1px solid #ced4da; border-radius: .375rem; }
 form ul { list-style: none; padding-left: 0; }
-/* Clear keyboard focus ring on every interactive element (yellow passes contrast on both white and the green nav). */
+/* Two-tone keyboard focus ring: the yellow shows on the green nav, the dark green edge on white.
+   !important because Bootstrap's .btn and .nav-link focus rules remove the outline. */
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-    outline: 3px solid #f0b429; outline-offset: 2px; box-shadow: none; }
+    outline: 3px solid #f0b429 !important; outline-offset: 0; box-shadow: 0 0 0 5px var(--mend-dark) !important; }

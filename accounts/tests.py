@@ -33,6 +33,14 @@ class AccountTests(TestCase):
         })
         self.assertQuerySetEqual(User.objects.get(username='fred').groups.all(), [Group.objects.get(name='Fixers')])
 
+    def test_form_help_errors_and_radio_group_are_labelled_for_screen_readers(self):
+        response = self.client.post(reverse('accounts:register'), {})
+        self.assertContains(response, 'aria-describedby="id_username_helptext id_username_error"')
+        self.assertContains(response, ' id="id_username_helptext"')
+        self.assertContains(response, ' id="id_username_error"')
+        self.assertContains(response, '<legend class="form-label fs-6">I want to</legend>')
+        self.assertNotContains(response, 'for=""')
+
 
 class ErrorPageTests(TestCase):
     @override_settings(DEBUG=False)
