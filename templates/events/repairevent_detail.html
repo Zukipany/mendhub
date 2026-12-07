@@ -1,22 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}{{ object.title }}{% if user == object.owner or user in object.volunteers.all %}
-<h2 class="h5 mt-4">Booked items</h2>
-<ul class="list-group">
-{% for booking in object.bookings.all %}
-    <li class="list-group-item d-flex justify-content-between align-items-center">
-        <span><a href="{{ booking.item.get_absolute_url }}">{{ booking.item }}</a> <span class="text-secondary">· {{ booking.item.owner }}</span></span>
-        {% if booking.log %}
-            <a href="{{ booking.log.get_absolute_url }}">{{ booking.log.get_outcome_display }}</a>
-        {% elif user in object.volunteers.all %}
-            <a class="btn btn-mend btn-sm" href="{% url 'repairs:log_create' booking.pk %}">Log repair</a>
-        {% endif %}
-    </li>
-{% empty %}
-    <li class="list-group-item">No items booked yet.</li>
-{% endfor %}
-</ul>
-{% endif %}
-{% endblock %}
+{% block title %}{{ object.title }}{% endblock %}
 {% block content %}
 <h1 class="h3">{{ object.title }}</h1>
 <p class="text-secondary">

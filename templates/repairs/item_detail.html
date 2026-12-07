@@ -1,16 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}{{ object.title }}<h2 class="h5 mt-4">Repair history</h2>
-<ul class="list-group">
-{% for booking in object.bookings.all %}
-    <li class="list-group-item">
-        <a href="{{ booking.event.get_absolute_url }}">{{ booking.event }}</a>
-        {% if booking.log %}· <a href="{{ booking.log.get_absolute_url }}">{{ booking.log.get_outcome_display }}</a>{% endif %}
-    </li>
-{% empty %}
-    <li class="list-group-item">Not booked into an event yet.</li>
-{% endfor %}
-</ul>
-{% endblock %}
+{% block title %}{{ object.title }}{% endblock %}
 {% block content %}
 <h1 class="h3">{{ object.title }}</h1>
 <p class="text-secondary">{{ object.get_status_display }} · added by {{ object.owner }} on {{ object.created_at|date:"d M Y" }}</p>

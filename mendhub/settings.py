@@ -66,8 +66,8 @@ WSGI_APPLICATION = 'mendhub.wsgi.application'
 
 # PostgreSQL via DATABASE_URL; SQLite fallback keeps "clone and run" working without a DB server.
 DATABASES = {
-    'default': dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+    'default': dj_database_url.parse(
+        os.environ.get('DATABASE_URL') or f"sqlite:///{BASE_DIR / 'db.sqlite3'}",  # `or`: .env.example leaves it empty
         conn_max_age=600,
     )
 }

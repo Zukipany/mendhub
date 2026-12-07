@@ -86,19 +86,11 @@ class MyBookingsView(LoginRequiredMixin, ListView):
 
 
 class BookingCancelView(OwnerRequiredMixin, SuccessMessageMixin, DeleteView):
-    model = Booking
+    queryset = Booking.objects.filter(log__isnull=True)  # cancelling a finished repair would delete its log
     template_name = 'confirm_delete.html'
     extra_context = {'warning': 'Your item goes back to "waiting" so you can book it elsewhere.'}
     success_url = reverse_lazy('repairs:booking_list')
     success_message = 'Booking cancelled.'
-
-    def form_valid(self, form):
-        item = self.get_object().item
-        response = super().form_valid(form)
-        if not item.bookings.exists():
-            item.status = Item.Status.WAITING
-            item.save(update_fields=['status'])
-        return response
 
 
 class RepairLogCreateView(PermissionRequiredMixin, SuccessMessageMixin, CreateView):

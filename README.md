@@ -208,7 +208,7 @@ Browsable at `/api/` (linked in the footer). Log in through `/api-auth/login/` t
 python manage.py test
 ```
 
-40 tests cover: registration and group assignment, profile pages and edit rights, model validation (event dates,
+44 tests cover: registration and group assignment, profile pages and edit rights, model validation (event dates,
 capacity, double booking, volunteer-only logs), group permissions and owner-only edit/delete (403 for others),
 filters, sorting and pagination, the custom template filter and tag, the custom 404 page, the impact numbers,
 the REST API permissions, and both Celery emails (`mail.outbox`, `captureOnCommitCallbacks`).
@@ -237,7 +237,8 @@ Example prompts and what changed after review:
 - *"Profile detail and edit pages using the existing ProfileForm; add a My profile link."* The edit view takes the profile
   from `request.user` instead of a pk in the URL, so nobody can edit someone else's profile by changing the address.
 - *"Booking create page with BookingForm, a My bookings page and owner-only cancel with confirmation."* The generated cancel
-  view always set the item back to "waiting"; I changed it to do that only when the item has no other bookings left.
+  view only reset the item's status on cancel, so deleting an event left its items stuck on "booked". A `post_delete` signal
+  on `Booking` now covers both cases, and a booking that already has a repair log can't be cancelled.
 - *"Repair log create page for event volunteers, setting the item status from the outcome, plus a log detail page."* The
   model's volunteer check raised an error on `fixer`, a field the form doesn't show, which crashes the form; the view now
   refuses non-volunteers with 403 before the form is built, and "partly fixed" puts the item back to "waiting".

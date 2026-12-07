@@ -98,6 +98,36 @@ class BookingViewTests(RepairsSetup, TestCase):
         self.item.refresh_from_db()
         self.assertEqual((Booking.objects.count(), self.item.status), (0, Item.Status.WAITING))
 
+    def test_deleting_event_returns_booked_item_to_waiting(self):
+        Booking.objects.create(item=self.item, event=self.event)
+        Item.objects.filter(pk=self.item.pk).update(status=Item.Status.BOOKED)
+        self.client.force_login(self.fred)
+        self.client.post(reverse('events:event_delete', args=[self.event.pk]))
+        self.item.refresh_from_db()
+        self.assertEqual((Booking.objects.count(), self.item.status), (0, Item.Status.WAITING))
+
+    def test_cancelling_second_booking_after_partial_repair_returns_item_to_waiting(self):
+        first = Booking.objects.create(item=self.item, event=self.event)
+        RepairLog.objects.create(booking=first, fixer=self.fred, outcome='partly')
+        start = self.event.starts_at + timedelta(days=7)
+        later = RepairEvent.objects.create(cafe=self.event.cafe, title='Later', starts_at=start, ends_at=start + timedelta(hours=1))
+        second = Booking.objects.create(item=self.item, event=later)
+        Item.objects.filter(pk=self.item.pk).update(status=Item.Status.BOOKED)
+        self.client.force_login(self.vera)
+        self.client.post(reverse('repairs:booking_cancel', args=[second.pk]))
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.status, Item.Status.WAITING)
+
+    def test_booking_with_repair_log_cannot_be_cancelled(self):
+        booking = Booking.objects.create(item=self.item, event=self.event)
+        RepairLog.objects.create(booking=booking, fixer=self.fred, outcome='fixed')
+        self.client.force_login(self.vera)
+        self.assertEqual(self.client.post(reverse('repairs:booking_cancel', args=[booking.pk])).status_code, 404)
+        self.assertTrue(RepairLog.objects.exists())
+
+    def test_item_page_shows_repair_history_once(self):
+        self.assertContains(self.client.get(self.item.get_absolute_url()), 'Repair history', count=1)
+
 
 class RepairLogViewTests(RepairsSetup, TestCase):
     def setUp(self):
