@@ -50,7 +50,7 @@ class ProfileForm(forms.ModelForm):
         help_texts = {'skills': 'Fixers: tick what you can repair so organisers can match items to you.'}
         widgets = {
             'bio': forms.Textarea(attrs={'rows': 3, 'placeholder': 'e.g. Retired electrician, happy to help with lamps.'}),
-            'city': forms.TextInput(attrs={'placeholder': 'e.g. Munich'}),
+            'city': forms.TextInput(attrs={'placeholder': 'e.g. Munich or Sofia'}),
             'phone': forms.TextInput(attrs={'placeholder': '+49 151 2345678'}),
             'skills': forms.CheckboxSelectMultiple,
         }

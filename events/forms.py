@@ -15,7 +15,7 @@ class RepairCafeForm(forms.ModelForm):
         widgets = {
             'name': forms.TextInput(attrs={'placeholder': 'e.g. Repair Café Schwabing'}),
             'address': forms.TextInput(attrs={'placeholder': 'Street and number'}),
-            'city': forms.TextInput(attrs={'placeholder': 'e.g. Munich'}),
+            'city': forms.TextInput(attrs={'placeholder': 'e.g. Munich or Sofia'}),
         }
         error_messages = {'name': {'required': 'Give your café a name.'}}
 
@@ -49,7 +49,7 @@ class RepairEventForm(forms.ModelForm):
 class EventFilterForm(forms.Form):
     SORTS = {'soon': 'starts_at', 'late': '-starts_at', 'city': 'cafe__city'}
 
-    city = forms.CharField(required=False, widget=forms.TextInput(attrs={'placeholder': 'e.g. Munich'}))
+    city = forms.CharField(required=False, widget=forms.TextInput(attrs={'placeholder': 'e.g. Munich or Sofia'}))
     date = forms.DateField(label='On or after', required=False, widget=forms.DateInput(attrs={'type': 'date'}))
     sort = forms.ChoiceField(choices=[('soon', 'Soonest first'), ('late', 'Latest first'), ('city', 'City')], required=False)
 

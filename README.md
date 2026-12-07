@@ -6,6 +6,18 @@ and every repair gets a log, so the community can see what was saved from the la
 
 Built with Django 5.2, Django REST Framework, Celery and PostgreSQL (SQLite locally).
 
+## Why Mendhub: Munich and Sofia
+
+I split my life between two cities, Munich and Sofia, and Mendhub is built around both of them.
+In Munich, repair cafés are an established part of neighbourhood life: volunteers meet regularly to fix lamps,
+bikes and clothes, and it is normal to bring a broken toaster instead of buying a new one. In Sofia the same
+idea is still growing, and a lot of repairable things simply end up in the bin.
+
+That contrast is what makes me enthusiastic about this project. I wanted a tool that works the same in both places:
+organisers in either city publish their café and events, people book their broken items in, and fixers log what they
+repaired. The **Impact** page then makes the result visible in kilograms kept out of the landfill, which is the
+easiest way to show neighbours, in Munich or in Sofia, that repairing is worth it.
+
 ## Features and pages
 
 Everything below is reachable from the navigation bar, the footer, or a page linked from them.
