@@ -2,21 +2,89 @@
 
 Mendhub connects people who have broken household items with volunteer fixers at local repair cafés.
 Organisers publish repair events, visitors book a slot for an item, fixers with matching skills take it on,
-and every repair gets a log, so the community can see what was saved from the landfill.
+and every repair gets a log, so the community can see what was saved from the landfill on the **Impact** page.
 
-> Work in progress. See [PLAN.md](PLAN.md) for the build schedule.
+Built with Django 5.2, Django REST Framework, Celery and PostgreSQL (SQLite locally).
 
-## Apps
+## Features and pages
 
-| App | Responsibility |
-|-----|----------------|
-| `accounts` | Extended `User` model, `Profile`, registration, login, logout |
-| `events` | Repair cafés (venues) and repair events |
-| `repairs` | Items brought for repair, bookings and repair logs |
-| `skills` | Repair skill categories that fixers have and items need |
-| `api` | REST API built with Django REST Framework |
+Everything below is reachable from the navigation bar, the footer, or a page linked from them.
+
+| Page | URL | Who |
+|---|---|---|
+| Home with the next 3 upcoming events | `/` | anyone |
+| Events: filter by city and date, sort; event detail with bookings and repair logs | `/events/` | anyone |
+| Repair cafés: list, detail with the café's events | `/events/cafes/` | anyone |
+| Items: search by text and skill, sort; item detail with its bookings | `/items/` | anyone |
+| Fixer directory, filter by skill | `/fixers/` | anyone |
+| Impact stats: items fixed, kg saved, outcomes, top cafés | `/items/impact/` | anyone |
+| Public user profile | `/accounts/profile/<username>/` | anyone |
+| Register (with role choice), log in, log out | `/accounts/...` | anonymous |
+| Add, edit, delete a broken item (owner only) | `/items/new/` | logged in |
+| Book an item into an event, My bookings, cancel a booking (owner only) | `/items/bookings/` | logged in |
+| Edit my profile (bio, city, phone, avatar, skills) | `/accounts/profile/edit/` | logged in |
+| Add, edit, delete a repair café or event (owner only) | `/events/cafes/new/`, `/events/new/` | Organisers |
+| Write a repair log for a booking; log detail | `/items/bookings/<id>/log/` | Fixers who volunteer at that event |
+| REST API (browsable) | `/api/` | anyone reads |
+| Admin | `/admin/` | staff |
+
+Every delete goes through a confirmation page. Custom 404 and 500 pages are in `templates/`.
+
+### User groups
+
+Groups are created with their permissions by a data migration (`accounts/migrations/0003_create_groups.py`)
+and are visible in the admin.
+
+- **Visitors** (no group): add their own items, book them into events, cancel their own bookings, edit their profile.
+- **Organisers**: everything a visitor can do, plus create repair cafés and events, and edit or delete the ones they own.
+  They pick the volunteer fixers for each event.
+- **Fixers**: everything a visitor can do, plus write repair logs for bookings at events they volunteer at.
+  The log's outcome updates the item's status (fixed, could not be fixed, or back to waiting when partly fixed).
+
+At sign-up the user picks a role (bring items / fix things / organise events), which puts them in the matching group.
+Anyone can pick Organiser: a known trade-off to keep the demo easy to try; a real deployment would let admins approve it.
+
+## Project structure
+
+| App | Responsibility | Models |
+|-----|----------------|--------|
+| `accounts` | Extended user, profile, registration, login, logout, profile pages | `User` (extends `AbstractUser`, unique email), `Profile` |
+| `events` | Repair cafés (venues) and repair events, custom template filter and tag | `RepairCafe`, `RepairEvent` |
+| `repairs` | Items, bookings, repair logs, impact page, Celery tasks | `Item`, `Booking`, `RepairLog` |
+| `skills` | Repair skill categories, fixer directory | `Skill` |
+| `api` | REST API (serializers, viewsets, `IsOwnerOrReadOnly` permission) | none |
+
+`mendhub/` holds settings, root URLs, the Celery app and the shared `OwnerRequiredMixin`.
+Templates live in `templates/` (one `base.html` with nav, footer and message partials).
+
+Relationships:
+
+- One-to-one: `Profile.user → User` (created automatically by a signal), `RepairLog.booking → Booking`
+- Many-to-one: `RepairCafe.owner → User`, `RepairEvent.cafe → RepairCafe`, `Item.owner → User`,
+  `Booking.item → Item`, `Booking.event → RepairEvent`, `RepairLog.fixer → User`
+- Many-to-many: `RepairEvent.volunteers ↔ User`, `Item.skills_needed ↔ Skill`, `Profile.skills ↔ Skill`
+
+Validation in the models: events must end after they start and new events must be in the future (also a database
+check constraint), bookings must be for an event that hasn't started and has free capacity, one item only once per event,
+only event volunteers can log repairs. The 9 forms (register, profile, café, event, item, booking, repair log, item search,
+event filter) add labels, help texts, placeholders and custom error messages; the username, the item status, the event's
+café after creation and the log's booking are disabled fields.
+
+Skills are managed in the admin (`/admin/skills/skill/`).
+
+## Dependencies
+
+From [requirements.txt](requirements.txt), the main ones:
+
+- `Django` 5.2 and `djangorestframework`
+- `celery[redis]` with `redis` (background tasks, Redis broker)
+- `psycopg` (PostgreSQL) and `dj-database-url` (reads `DATABASE_URL`)
+- `gunicorn` (production web server) and `whitenoise` (serves static files)
+- `pillow` (image uploads) and `python-dotenv` (loads `.env`)
 
 ## Local setup
+
+Python 3.12.
 
 ```bash
 git clone https://github.com/Zukipany/mendhub.git
@@ -29,27 +97,88 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
+Then add a few skills in `/admin/`, register users with different roles and try the flow:
+organiser creates a café and an event, visitor adds an item and books it, fixer logs the repair.
+
 Without `DATABASE_URL` the app uses SQLite. With `CELERY_TASK_ALWAYS_EAGER=True`, background tasks run inline,
-so Redis is not needed locally.
+so Redis is not needed locally, and emails are printed to the console.
 
-## Environment variables
+### Sample `.env`
 
-See [.env.example](.env.example). Never commit `.env`.
+Copy of [.env.example](.env.example) with comments. Never commit `.env`.
+
+```bash
+# Long random string; Render generates one for you.
+SECRET_KEY=change-me-to-a-long-random-string
+# True only on your machine. False turns on HTTPS redirect, secure cookies and HSTS.
+DEBUG=True
+# Comma-separated host names the site answers to.
+ALLOWED_HOSTS=localhost,127.0.0.1
+# Comma-separated origins with scheme, e.g. https://mendhub.example.com (needed for forms behind a custom domain).
+CSRF_TRUSTED_ORIGINS=
+# Leave empty to use SQLite locally. Production: postgres://USER:PASSWORD@HOST:5432/DBNAME
+DATABASE_URL=
+# Redis URL for Celery.
+CELERY_BROKER_URL=redis://localhost:6379/0
+# True runs background tasks inline (no Redis needed locally). Set False in production.
+CELERY_TASK_ALWAYS_EAGER=True
+# Console backend prints emails to the terminal; use an SMTP backend to send real ones.
+EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend
+DEFAULT_FROM_EMAIL=noreply@mendhub.local
+```
+
+### Environment variables
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `SECRET_KEY` | insecure dev key | Django's signing key. Always set it in production. |
+| `DEBUG` | `True` | `False` in production; enables the HTTPS/HSTS settings below. |
+| `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Host names Django serves. Render's `RENDER_EXTERNAL_HOSTNAME` is added automatically. |
+| `CSRF_TRUSTED_ORIGINS` | empty | Extra trusted origins for forms. The Render URL is added automatically. |
+| `DATABASE_URL` | SQLite file | PostgreSQL connection string in production. |
+| `CELERY_BROKER_URL` | `redis://localhost:6379/0` | Redis for Celery. |
+| `CELERY_TASK_ALWAYS_EAGER` | `True` | `True` runs tasks inline without a worker. |
+| `EMAIL_BACKEND` | console backend | Where emails go. |
+| `DEFAULT_FROM_EMAIL` | `noreply@mendhub.local` | Sender address. |
+| `SECURE_SSL_REDIRECT` | `True` | Only read when `DEBUG=False`. |
+| `SECURE_HSTS_SECONDS` | `3600` | Only read when `DEBUG=False`. |
+
+## Async tasks (Celery)
+
+- **Booking confirmation email** (`repairs.tasks.send_booking_confirmation`): queued when a booking is created, with
+  `transaction.on_commit`, so the worker only runs once the booking is saved in the database.
+- **Daily reminder** (`repairs.tasks.send_event_reminders`): `CELERY_BEAT_SCHEDULE` runs it every day at 09:00
+  (Europe/Berlin) and emails everyone whose item is booked into an event tomorrow.
+
+Locally, `CELERY_TASK_ALWAYS_EAGER=True` runs tasks inline. With Redis running you can start a real worker:
+
+```bash
+celery -A mendhub worker --beat --loglevel info
+```
 
 ## Deploy on Render
 
 [render.yaml](render.yaml) is a Render Blueprint that creates everything in one go.
 
-1. Push the repo to GitHub.
+1. Push the repo to GitHub (public).
 2. In Render: **New > Blueprint**, connect GitHub and pick this repo. Render reads `render.yaml` and creates
-   Postgres (`mendhub-db`), Key Value/Redis (`mendhub-redis`), the web service (gunicorn) and the Celery worker
-   (worker + beat). `SECRET_KEY` is generated, `DATABASE_URL` and `CELERY_BROKER_URL` are wired automatically.
-3. Every deploy runs `pip install`, `collectstatic` and `migrate`.
-4. No paid worker? Delete the worker service and set `CELERY_TASK_ALWAYS_EAGER=True` on the web service,
-   so emails are sent inline.
-5. Open the web service's **Shell** and run `python manage.py createsuperuser`; add users to the
-   **Organisers** or **Fixers** group in `/admin/`.
-6. Smoke test: open the `.onrender.com` URL, register, add an item and book it.
+   - PostgreSQL (`mendhub-db`),
+   - Key Value / Redis (`mendhub-redis`),
+   - the web service `mendhub` (gunicorn),
+   - the Celery worker `mendhub-worker` (worker + beat).
+
+   `SECRET_KEY` is generated, `DATABASE_URL` and `CELERY_BROKER_URL` are wired automatically, `DEBUG` is `False`.
+3. Click **Apply**. Every deploy of the web service runs `pip install`, `collectstatic` and `migrate`.
+4. Background workers are a paid Render plan. Without one, delete the worker service and set
+   `CELERY_TASK_ALWAYS_EAGER=True` on the web service, so emails are sent inline.
+5. `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` pick up Render's `RENDER_EXTERNAL_HOSTNAME` automatically;
+   no host settings to edit.
+6. Open the web service's **Shell** and run `python manage.py createsuperuser`. In `/admin/` add some skills.
+7. Smoke test: open the `.onrender.com` URL, register one user per role, create a café and an event,
+   add an item, book it, and log the repair.
+
+The free plan has no persistent disk: uploaded photos and avatars are lost on every redeploy or restart.
+For real use, move media to object storage (e.g. S3). Static files are served by WhiteNoise.
 
 ## REST API
 
@@ -61,18 +190,36 @@ Browsable at `/api/` (linked in the footer). Log in through `/api-auth/login/` t
 | `/api/items/` | GET, POST | anyone reads; logged-in users create (owner = you) |
 | `/api/items/<id>/` | GET, PUT, PATCH, DELETE | anyone reads; only the owner changes or deletes |
 
+## Security
+
+- **CSRF**: Django's CSRF middleware; every form, including logout, posts with `{% csrf_token %}`.
+- **SQL injection**: all queries go through the Django ORM, which uses parameterised SQL.
+- **XSS**: templates auto-escape all output; no `|safe` on user content.
+- **Parameter tampering**: owner checks on the server (`OwnerRequiredMixin`, `IsOwnerOrReadOnly`), so changing an id in
+  the URL gives 403. Forms only offer your own cafés and items; the profile edit page uses `request.user`, not an id;
+  read-only fields (`status`, `owner`) can't be set through forms or the API.
+- **Secrets** only come from environment variables; `.env` is git-ignored.
+- **HTTPS**: with `DEBUG=False`, HTTP redirects to HTTPS, cookies are secure-only, and HSTS is on.
+  `python manage.py check --deploy` is clean.
+
 ## Tests
 
 ```bash
 python manage.py test
 ```
 
+40 tests cover: registration and group assignment, profile pages and edit rights, model validation (event dates,
+capacity, double booking, volunteer-only logs), group permissions and owner-only edit/delete (403 for others),
+filters, sorting and pagination, the custom template filter and tag, the custom 404 page, the impact numbers,
+the REST API permissions, and both Celery emails (`mail.outbox`, `captureOnCommitCallbacks`).
+
 ## AI Usage
 
 Tools: Claude (Claude Code).
 
-Used for: project scaffolding, settings, the extended user model, base templates and partials, CSS, and tests.
-Every generated file was reviewed and adapted to the Mendhub concept.
+Used for: project scaffolding, settings, the extended user model, models and validation, forms, class-based views,
+templates and CSS, the REST API, the Celery tasks, the Render deployment config, tests and this README.
+I wrote the concept and the build plan, and reviewed every generated file and adapted it to the Mendhub concept.
 
 Example prompts and what changed after review:
 
@@ -106,4 +253,6 @@ Example prompts and what changed after review:
   served by Django's `serve` view (fine at exam scale, object storage for real traffic). ALLOWED_HOSTS picks up Render's
   `RENDER_EXTERNAL_HOSTNAME` automatically.
 
-Examples are added here as the project develops.
+How the output was reviewed: I read every diff before committing, ran the test suite after each change and tried the
+pages in the browser. Where the generated code was wrong or too broad (examples above), I changed it and added a test
+for the case.

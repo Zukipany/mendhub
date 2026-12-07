@@ -36,5 +36,5 @@ basic list + detail pages for cafés, events and items (Day 3 adds filtering, so
 ## Day 4 — Mon 7 Dec: deploy and document (finishes 4 h before deadline)
 - [x] Production config: Postgres, `collectstatic`, gunicorn `Procfile`/start command, Redis broker
 - [ ] Deploy to a cloud platform (Render/Railway); smoke test the live site
-- [ ] README: deployment, project structure, sample `.env`, full AI Usage section with example prompts
-- [ ] Final test run, verify every page is reachable from navigation
+- [x] README: deployment, project structure, sample `.env`, full AI Usage section with example prompts
+- [x] Final test run, verify every page is reachable from navigation
